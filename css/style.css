@@ -1008,4 +1008,8 @@ html { scroll-padding-top: 116px; }
 }
 
 /* Blue lavender canvas for work detail pages only. */
-body:not(#top) { background-color: #e8e4f2; }
+body:not(#top) {
+  background-color: #f1edf8;
+  --work-surface: #fdfbfe;
+}
+body:not(#top) .project-notes { background-color: #fffefd; }
