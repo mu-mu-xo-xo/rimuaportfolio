@@ -1013,3 +1013,8 @@ body:not(#top) {
   --work-surface: #fdfbfe;
 }
 body:not(#top) .project-notes { background-color: #fffefd; }
+
+/* Warm cream mats for detail-page artwork, without changing card or note panels. */
+.work-detail-layout main :is(.case-stage--art, .mumu-spread, .coffee-mockup) {
+  --work-surface: #fff6e9;
+}
