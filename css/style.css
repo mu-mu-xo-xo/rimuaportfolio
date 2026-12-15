@@ -576,7 +576,7 @@ figcaption p { color: var(--muted); font-size: clamp(11px, .8vw, 15px); }
 html { scroll-padding-top: 78px; }
 .site-navigation {
   position: sticky; top: 0; z-index: 50;
-  --nav-paper: #f9ecf3;
+  --nav-paper: #f2d6e4;
   --nav-ink: #49304f;
   --nav-accent: #795729;
   --nav-hover: #ede2f1;
@@ -1006,3 +1006,6 @@ html { scroll-padding-top: 116px; }
 #top :is(#web-heading, #graphic-heading, #about-heading, #skills-heading) + .section-label {
   padding-inline-start: .97rem;
 }
+
+/* Blue lavender canvas for work detail pages only. */
+body:not(#top) { background-color: #e8e4f2; }
