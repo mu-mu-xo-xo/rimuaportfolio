@@ -26,8 +26,11 @@
       }
     });
 
-    menu.addEventListener("focusout", (event) => {
-      if (!menu.contains(event.relatedTarget)) close();
+    // Touch browsers can blur the summary with no next focus target before
+    // the submenu anchor receives its click. Close only on an actual move
+    // to a control outside the menu; outside taps are handled below.
+    document.addEventListener("focusin", (event) => {
+      if (!menu.contains(event.target)) close();
     });
     menu.addEventListener("click", (event) => {
       if (event.target.closest(".site-navigation-submenu a")) {
@@ -101,7 +104,8 @@
       navControl ? event.clientY - bounds.top : point(event.clientY - bounds.top, bounds.height);
 
     let navigate = !navControl;
-    if (navControl && !disclosure) {
+    // Category links use native navigation, including from work pages.
+    if (navControl && !disclosure && !link.closest(".site-navigation-submenu")) {
       const next = new URL(link.href, window.location.href);
       const current = new URL(window.location.href);
       navigate = next.origin !== current.origin || next.pathname !== current.pathname || next.search !== current.search;
