@@ -126,3 +126,117 @@
     }, 260);
   });
 })();
+
+
+/* Native horizontal swipes with seamless repeats at both ends. */
+(() => {
+  const mobile = window.matchMedia("(max-width: 720px)");
+  document.querySelectorAll(".work-rail-list").forEach((rail) => {
+    const originals = Array.from(rail.children);
+    if (originals.length < 2) return;
+    const length = originals.length;
+    let cards = originals;
+    let selected = null, current = 0;
+    let frame = 0, settled = 0, touching = false, lastWidth = 0;
+
+    function stripOffset(card) {
+      const rect = card.getBoundingClientRect();
+      const track = rail.getBoundingClientRect();
+      return rect.left - track.left + (rect.width - rail.clientWidth) / 2;
+    }
+
+    function nearest() {
+      let distance = Infinity, at = length;
+      cards.forEach((card, i) => {
+        const next = Math.abs(stripOffset(card));
+        if (next < distance) { distance = next; at = i; }
+      });
+      return at;
+    }
+
+    function paint() {
+      if (!rail.classList.contains("is-looping")) return;
+      const at = nearest();
+      const card = cards[at];
+      if (selected !== card) {
+        selected?.classList.remove("is-rail-center");
+        card.classList.add("is-rail-center");
+        selected = card;
+      }
+      current = at % length;
+    }
+
+    function center(card) {
+      rail.scrollTo({left: rail.scrollLeft + stripOffset(card), behavior: "instant"});
+    }
+
+    function wrap() {
+      if (touching || !rail.classList.contains("is-looping")) return;
+      const at = nearest();
+      if (at < length || at >= length * 2) {
+        const twin = originals[at % length];
+        // Preserve the visible offset; the middle copy looks identical.
+        const shift = stripOffset(twin) - stripOffset(cards[at]);
+        rail.scrollTo({left: rail.scrollLeft + shift, behavior: "instant"});
+      }
+      paint();
+    }
+
+    function afterScroll() {
+      if (!rail.classList.contains("is-looping")) return;
+      if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; paint(); });
+      window.clearTimeout(settled);
+      settled = window.setTimeout(wrap, 140);
+    }
+
+    function duplicate(card) {
+      const clone = card.cloneNode(true);
+      clone.setAttribute("data-rail-copy", "");
+      clone.setAttribute("aria-hidden", "true");
+      clone.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+      clone.removeAttribute("id");
+      clone.querySelectorAll("a").forEach((link) => { link.tabIndex = -1; });
+      return clone;
+    }
+
+    function setup() {
+      if (mobile.matches && !rail.classList.contains("is-looping")) {
+        rail.prepend(...originals.map(duplicate));
+        rail.append(...originals.map(duplicate));
+        cards = Array.from(rail.children);
+        rail.classList.add("is-looping");
+        lastWidth = rail.clientWidth;
+        center(originals[current]);
+        paint();
+      } else if (!mobile.matches && rail.classList.contains("is-looping")) {
+        window.clearTimeout(settled);
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+        touching = false;
+        selected?.classList.remove("is-rail-center");
+        selected = null;
+        cards.filter((card) => card.hasAttribute("data-rail-copy")).forEach((card) => card.remove());
+        cards = originals;
+        rail.classList.remove("is-looping");
+        rail.scrollLeft = 0;
+      }
+    }
+
+    rail.addEventListener("scroll", afterScroll, {passive: true});
+    rail.addEventListener("touchstart", () => { touching = true; }, {passive: true});
+    function endTouch(event) {
+      touching = event.touches.length > 0;
+      if (!touching) afterScroll();
+    }
+    rail.addEventListener("touchend", endTouch, {passive: true});
+    rail.addEventListener("touchcancel", endTouch, {passive: true});
+    mobile.addEventListener("change", setup);
+    new ResizeObserver(() => {
+      if (!rail.classList.contains("is-looping") || lastWidth === rail.clientWidth) return;
+      lastWidth = rail.clientWidth;
+      center(originals[current]);
+      paint();
+    }).observe(rail);
+    setup();
+  });
+})();
