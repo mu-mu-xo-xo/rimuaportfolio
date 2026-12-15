@@ -1018,3 +1018,12 @@ body:not(#top) .project-notes { background-color: #fffefd; }
 .work-detail-layout main :is(.case-stage--art, .mumu-spread, .coffee-mockup) {
   --work-surface: #fff6e9;
 }
+
+/* Contrast for cream-colored brochure and business card artwork. */
+.work-detail-layout main .mumu-spread:is([aria-labelledby="mumu-outer"], [aria-labelledby="mumu-inner"]),
+.work-detail-layout main.suzuki-main .case-stage--art { --work-surface: #ded4e7; }
+.work-detail-layout main .mumu-spread:is([aria-labelledby="mumu-outer"], [aria-labelledby="mumu-inner"]) .artwork-enlarge img,
+.work-detail-layout main.suzuki-main .case-stage--art .artwork-enlarge img {
+  outline: 1px solid #74617c55;
+  outline-offset: -1px;
+}
